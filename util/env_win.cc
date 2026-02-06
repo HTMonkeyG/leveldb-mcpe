@@ -68,7 +68,15 @@ namespace leveldb {
 		}
 
 		static std::wstring GetFullPath(const std::string& fname) {
-			return ::port::toFilePath(fname);
+#if defined(_MSC_VER)
+      return ::port::toFilePath(fname);
+#else 
+      std::string path = ::port::toFilePath(fname);
+      int wlen = MultiByteToWideChar(CP_UTF8, 0, path.c_str(), -1, nullptr, 0);
+      std::vector<wchar_t> wpath(wlen);
+      MultiByteToWideChar(CP_UTF8, 0, path.c_str(), -1, wpath.data(), wlen);
+      return std::wstring(wpath.data());
+#endif
 		}
 
 		static void EnsureDirectory(const std::string& fname)
